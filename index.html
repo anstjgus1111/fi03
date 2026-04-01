@@ -1,0 +1,138 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const questions = [
+  {
+    q: "데이트 계획은 어떻게 세우나요?",
+    options: [
+      { text: "철저하게 계획한다", type: "A" },
+      { text: "대충 큰 틀만 정한다", type: "B" },
+      { text: "즉흥적으로 한다", type: "C" },
+    ],
+  },
+  {
+    q: "연인과 연락 스타일은?",
+    options: [
+      { text: "자주 연락해야 안심", type: "A" },
+      { text: "적당히", type: "B" },
+      { text: "필요할 때만", type: "C" },
+    ],
+  },
+  {
+    q: "갈등이 생기면?",
+    options: [
+      { text: "바로 해결한다", type: "A" },
+      { text: "시간 두고 해결", type: "B" },
+      { text: "피하고 싶다", type: "C" },
+    ],
+  },
+  {
+    q: "데이트 취향은?",
+    options: [
+      { text: "특별하고 계획된 이벤트", type: "A" },
+      { text: "평범하지만 안정적인", type: "B" },
+      { text: "새롭고 자유로운", type: "C" },
+    ],
+  },
+  {
+    q: "연애에서 가장 중요한 것은?",
+    options: [
+      { text: "헌신과 표현", type: "A" },
+      { text: "신뢰와 안정", type: "B" },
+      { text: "자유와 재미", type: "C" },
+    ],
+  },
+];
+
+export default function LoveStyleApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step < questions.length - 1) {
+      setStep(step + 1);
+    } else {
+      setStep(step + 1);
+    }
+  };
+
+  const getResult = () => {
+    const count = { A: 0, B: 0, C: 0 };
+    answers.forEach((a) => count[a]++);
+
+    const max = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+
+    if (max === "A") {
+      return {
+        title: "열정형 ❤️",
+        desc: "표현이 풍부하고 적극적인 연애 스타일입니다.",
+        match: "안정형(B)과 잘 맞아요",
+      };
+    }
+    if (max === "B") {
+      return {
+        title: "안정형 💙",
+        desc: "편안하고 신뢰를 중시하는 스타일입니다.",
+        match: "자유형(C)과 잘 맞아요",
+      };
+    }
+    return {
+      title: "자유형 💚",
+      desc: "구속 없이 즐거움을 추구하는 스타일입니다.",
+      match: "열정형(A)과 잘 맞아요",
+    };
+  };
+
+  if (step >= questions.length) {
+    const result = getResult();
+    return (
+      <div className="flex items-center justify-center min-h-screen p-4">
+        <Card className="p-6 text-center">
+          <CardContent>
+            <h1 className="text-2xl font-bold mb-4">결과</h1>
+            <p className="text-xl mb-2">{result.title}</p>
+            <p className="mb-2">{result.desc}</p>
+            <p className="text-sm text-gray-500">궁합: {result.match}</p>
+            <Button className="mt-4" onClick={() => {
+              setStep(0);
+              setAnswers([]);
+            }}>
+              다시하기
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const current = questions[step];
+
+  return (
+    <div className="flex items-center justify-center min-h-screen p-4">
+      <Card className="p-6 w-full max-w-md">
+        <CardContent>
+          <h2 className="text-lg font-semibold mb-4">
+            Q{step + 1}. {current.q}
+          </h2>
+          <div className="space-y-2">
+            {current.options.map((opt, idx) => (
+              <Button
+                key={idx}
+                className="w-full"
+                onClick={() => handleAnswer(opt.type)}
+              >
+                {opt.text}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
